@@ -102,4 +102,26 @@ contract GamlrOnchainV2Test {
         data.unlockAchievement(gameId, playerId, keccak256("first-win"));
     }
 
-}
+
+    function testOwnershipTransferRequiresDestinationAcceptance() public {
+        address nextOwner = address(0xD00D);
+        identity.proposeIdentityOwnership(playerId, nextOwner);
+        vm.prank(nextOwner);
+        identity.acceptIdentityOwnership(playerId);
+        require(identity.ownerOf(playerId) == nextOwner, "ownership not transferred");
+        require(!identity.walletBelongsTo(playerId, address(this)), "old owner still linked");
+    }
+
+    function testOwnershipRotationInvalidatesPendingWalletLinks() public {
+        address pendingWallet = address(0xCAFE);
+        address nextOwner = address(0xD00D);
+        identity.proposeWalletLink(playerId, pendingWallet);
+        identity.proposeIdentityOwnership(playerId, nextOwner);
+        vm.prank(nextOwner);
+        identity.acceptIdentityOwnership(playerId);
+
+        vm.expectRevert();
+        vm.prank(pendingWallet);
+        identity.acceptWalletLink(playerId);
+    }
+\n}
