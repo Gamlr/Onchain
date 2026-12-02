@@ -31,6 +31,7 @@ contract GamlrOnchainV2Test {
             1
         );
         games.setOperatorPermissions(gameId, operator, games.ALL_PERMISSIONS());
+        data.setOperatorConsent(gameId, playerId, operator, games.ALL_PERMISSIONS());
     }
 
     function testGameScopedSaveAndRevisionHistory() public {
