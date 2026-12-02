@@ -1,5 +1,15 @@
 import { GAMLR_ONCHAIN_V2_ABI } from './abi-v2.js';
 
+export const OPERATOR_PERMISSIONS = Object.freeze({
+  SAVE: 1n << 0n,
+  SCORE: 1n << 1n,
+  ACHIEVEMENT: 1n << 2n,
+  MISSION: 1n << 3n,
+  PLAYTIME: 1n << 4n,
+  EXPERIENCE: 1n << 5n,
+  ALL: (1n << 6n) - 1n,
+});
+
 /**
  * Thin ethers v6 client for the Gamlr Onchain v2 contracts.
  *
