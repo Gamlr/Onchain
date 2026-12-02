@@ -54,6 +54,10 @@ export class GamlrOnchainV2SDK {
     return this.identityRegistry.acceptWalletLink(playerId);
   }
 
+  cancelWalletLink(playerId, wallet) {
+    return this.identityRegistry.cancelWalletLink(playerId, wallet);
+  }
+
   unlinkWallet(playerId, wallet) {
     return this.identityRegistry.unlinkWallet(playerId, wallet);
   }
@@ -64,6 +68,10 @@ export class GamlrOnchainV2SDK {
 
   acceptIdentityOwnership(playerId) {
     return this.identityRegistry.acceptIdentityOwnership(playerId);
+  }
+
+  cancelIdentityOwnership(playerId) {
+    return this.identityRegistry.cancelIdentityOwnership(playerId);
   }
 
   playerIdOf(wallet) {
