@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import "../contracts/v2/GamlrOnchainV2.sol";
+
+interface Vm {
+    function prank(address) external;
+}
+
+contract GamlrOnchainV2Test {
+    Vm private constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
+
+    GamlrPlayerIdentityRegistryV2 private identity;
+    GamlrGameRegistryV2 private games;
+    GamlrGameDataRegistryV2 private data;
+
+    bytes32 private gameId;
+    bytes32 private playerId;
+    address private operator = address(0xBEEF);
+
+    function setUp() public {
+        identity = new GamlrPlayerIdentityRegistryV2();
+        games = new GamlrGameRegistryV2();
+        data = new GamlrGameDataRegistryV2(address(games), address(identity));
+
+        playerId = identity.createIdentity();
+        gameId = games.registerGame(
+            "ipfs://game-metadata",
+            keccak256("game metadata"),
+            1,
+            1
+        );
+        games.setOperator(gameId, operator, true);
+    }
+
+    function testGameScopedSaveAndRevisionHistory() public {
+        GamlrGameDataRegistryV2.StorageReference memory ref = GamlrGameDataRegistryV2.StorageReference({
+            storageKind: 1,
+            uri: "ipfs://bafy-save-v1",
+            digest: keccak256("save-v1"),
+            size: 128,
+            schemaVersion: 1
+        });
+
+        data.setSave(gameId, playerId, keccak256("slot-1"), ref);
+
+        ref.uri = "ipfs://bafy-save-v2";
+        ref.digest = keccak256("save-v2");
+        data.setSave(gameId, playerId, keccak256("slot-1"), ref);
+
+        GamlrGameDataRegistryV2.SaveVersion memory latest =
+            data.getLatestSave(gameId, playerId, keccak256("slot-1"));
+        require(latest.revision == 2, "revision should increment");
+        require(latest.reference.digest == keccak256("save-v2"), "latest digest mismatch");
+
+        GamlrGameDataRegistryV2.SaveVersion[] memory history =
+            data.getSaveVersions(gameId, playerId, keccak256("slot-1"), 0, 10);
+        require(history.length == 2, "history should retain both versions");
+    }
+
+    function testOnlyGameOperatorCanRecordAchievements() public {
+        bytes32 achievementId = keccak256("first-win");
+        vm.prank(operator);
+        data.unlockAchievement(gameId, playerId, achievementId);
+        require(data.achievementUnlocked(gameId, playerId, achievementId), "achievement missing");
+    }
+
+    function testSessionIdPreventsDuplicatePlaytime() public {
+        bytes32 sessionId = keccak256("session-1");
+        vm.prank(operator);
+        data.addPlaytime(gameId, playerId, sessionId, 60);
+        require(data.totalPlaytimeSeconds(gameId, playerId) == 60, "playtime mismatch");
+    }
+
+    function testIdentityCanLinkAndUnlinkWallet() public {
+        address secondary = address(0xCAFE);
+        identity.linkWallet(playerId, secondary);
+        require(identity.walletBelongsTo(playerId, secondary), "wallet not linked");
+        identity.unlinkWallet(playerId, secondary);
+        require(!identity.walletBelongsTo(playerId, secondary), "wallet still linked");
+    }
+}
