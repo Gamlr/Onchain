@@ -35,7 +35,8 @@
 - [ ] Define canonical hash algorithms and digest encoding for every storage backend.
 - [ ] Define game schema migration and deprecation policies.
 - [ ] Define operator key rotation, emergency revocation, and multisig ownership recommendations.
-- [ ] Define whether operator permissions need granular capabilities (save, score, achievement, mission, playtime).
+- [x] Implement granular operator capabilities (save, score, achievement, mission, playtime, experience), with independent player consent.
+- [ ] Review whether additional capabilities (profile, moderation, tournament) need separate scopes.
 - [ ] Define opt-in rules for publishing profile, achievement, score, and replay data.
 - [ ] Define retention, deletion, encryption-key destruction, and LGPD/GDPR workflows for off-chain data.
 - [ ] Define anti-cheat evidence, appeals, and server/client trust assumptions.
