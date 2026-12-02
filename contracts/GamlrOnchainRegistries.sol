@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title Gamlr Onchain  foundations
+/// @title Gamlr Onchain foundations
 /// @notice Game-scoped registries with player-controlled identities and scoped game operators.
 /// @dev This is a new deployment model. The legacy GamlrOnchainRegistry is intentionally untouched.
 
