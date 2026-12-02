@@ -98,6 +98,7 @@ contract GamlrGameRegistryV2 is IGameRegistryV2 {
     function transferGameOwnership(bytes32 gameId, address newOwner) external onlyGameOwner(gameId) {
         if (newOwner == address(0)) revert ZeroAddress();
         address previous = games[gameId].owner;
+        delete operatorPermissions[gameId][previous];
         games[gameId].owner = newOwner;
         emit GameOwnershipTransferred(gameId, previous, newOwner);
     }
