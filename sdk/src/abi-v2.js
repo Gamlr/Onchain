@@ -2,13 +2,21 @@ export const GAMLR_ONCHAIN_V2_ABI = {
   gameRegistry: [
     'function registerGame(string metadataURI, bytes32 metadataDigest, uint32 schemaVersion, uint32 gameVersion) returns (bytes32 gameId)',
     'function updateGameMetadata(bytes32 gameId, string metadataURI, bytes32 metadataDigest, uint32 schemaVersion, uint32 gameVersion)',
-    'function setOperator(bytes32 gameId, address operator, bool enabled)',
+    'function setOperatorPermissions(bytes32 gameId, address operator, uint256 permissions)',
+    'function hasPermission(bytes32 gameId, address account, uint256 permission) view returns (bool)',
+    'function getOperatorPermissions(bytes32 gameId, address operator) view returns (uint256)',
+    'function PERMISSION_SAVE() view returns (uint256)',
+    'function PERMISSION_SCORE() view returns (uint256)',
+    'function PERMISSION_ACHIEVEMENT() view returns (uint256)',
+    'function PERMISSION_MISSION() view returns (uint256)',
+    'function PERMISSION_PLAYTIME() view returns (uint256)',
+    'function PERMISSION_EXPERIENCE() view returns (uint256)',
     'function transferGameOwnership(bytes32 gameId, address newOwner)',
     'function isOperator(bytes32 gameId, address account) view returns (bool)',
     'function gameExists(bytes32 gameId) view returns (bool)',
     'function getGame(bytes32 gameId) view returns ((address owner, string metadataURI, bytes32 metadataDigest, uint32 schemaVersion, uint32 gameVersion, bool exists))',
     'event GameRegistered(bytes32 indexed gameId, address indexed owner, string metadataURI, bytes32 metadataDigest)',
-    'event GameOperatorUpdated(bytes32 indexed gameId, address indexed operator, bool enabled)'
+    'event GameOperatorPermissionsUpdated(bytes32 indexed gameId, address indexed operator, uint256 permissions)'
   ],
   identityRegistry: [
     'function createIdentity() returns (bytes32 playerId)',
