@@ -1,4 +1,4 @@
-import { GAMLR_ONCHAIN_ABI } from './abi-.js';
+import { GAMLR_ONCHAIN_ABI } from './abi-onchain.js';
 
 export const OPERATOR_PERMISSIONS = Object.freeze({
   SAVE: 1n << 0n,
