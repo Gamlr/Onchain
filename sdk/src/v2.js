@@ -91,6 +91,14 @@ export class GamlrOnchainV2SDK {
   }
 
   // Game-scoped player data
+  setOperatorConsent(gameId, playerId, operator, permissions) {
+    return this.gameData.setOperatorConsent(gameId, playerId, operator, permissions);
+  }
+
+  getOperatorConsent(gameId, playerId, operator) {
+    return this.gameData.playerOperatorConsent(gameId, playerId, operator);
+  }
+
   setGameProfile(gameId, playerId, { metadataURI, metadataDigest }) {
     return this.gameData.setGameProfile(gameId, playerId, metadataURI, metadataDigest);
   }
