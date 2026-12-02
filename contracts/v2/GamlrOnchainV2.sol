@@ -297,7 +297,9 @@ contract GamlrGameDataRegistryV2 {
         bytes32 playerId,
         string calldata metadataURI,
         bytes32 metadataDigest
-    ) external validGame(gameId) playerOrSaveOperator(gameId, playerId) {
+    ) external validGame(gameId) {
+        if (identityRegistry.ownerOf(playerId) == address(0)) revert UnknownPlayer();
+        if (!identityRegistry.walletBelongsTo(playerId, msg.sender)) revert NotAuthorized();
         if (bytes(metadataURI).length == 0 || metadataDigest == bytes32(0)) revert InvalidReference();
         // Operators may not overwrite the player's game-specific profile.
         if (!identityRegistry.walletBelongsTo(playerId, msg.sender)) revert NotAuthorized();
@@ -310,7 +312,7 @@ contract GamlrGameDataRegistryV2 {
         bytes32 playerId,
         bytes32 slotId,
         StorageReference calldata reference_
-    ) external validGame(gameId) playerOrGameOperator(gameId, playerId) {
+    ) external validGame(gameId) playerOrSaveOperator(gameId, playerId) {
         if (slotId == bytes32(0)) revert InvalidReference();
         _validateReference(reference_);
         SaveVersion[] storage versions = saveHistory[gameId][playerId][slotId];
