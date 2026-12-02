@@ -1,0 +1,75 @@
+# Gamlr Onchain V2 architecture
+
+## Goals
+
+V2 establishes boundaries that were missing from the V1 prototype:
+
+- one player identity can link multiple wallets;
+- every game has its own namespace and owner;
+- game operators receive permissions only for the game that granted them;
+- player-owned profile/save references are distinct from game-attested progression;
+- large files remain off-chain and are referenced by typed, versioned commitments;
+- historical data is queryable in bounded pages where arrays are retained.
+
+## Contracts
+
+### GamlrPlayerIdentityRegistryV2
+
+A player creates a bytes32 identity and becomes its owner. The owner can link or unlink wallets and rotate ownership. The identity ID is not a real-world identity and must not encode personal information.
+
+Wallet linking proves control of the linked wallet only when the linking transaction is sent by the identity owner. It does not prove ownership of a third-party platform account. External account linking requires a separate provider/attestor integration and is not implemented here.
+
+### GamlrGameRegistryV2
+
+A game registers a metadata URI, content digest, schema version, and game version. The registering wallet owns the game. The owner can update metadata, transfer ownership, and grant/revoke operator access.
+
+An operator is trusted by the game owner to submit that game's progression events. This is an authorization boundary, not an anti-cheat proof. Use multisig or a carefully managed operational wallet for production ownership; operator key rotation and granular capabilities remain follow-up work.
+
+### GamlrGameDataRegistryV2
+
+All game-specific data is keyed by gameId and playerId.
+
+- Player wallet: can set their own game profile and save references.
+- Game operator: can write saves and attest scores, achievements, missions, playtime, and XP.
+- Save slots: use a stable bytes32 slot ID and append revisions rather than overwrite history.
+- Achievements: unique per game/player/achievement ID.
+- Missions: current state is updated by key; events preserve the transition history.
+- Playtime: additive sessions use unique session IDs to prevent accidental replay of the same session commit.
+- Scores: append-only records, queried with bounded pagination.
+
+The contract does not claim that a game operator's statements are true. Competitive integrity requires a separate server trust model, evidence format, anti-cheat process, and appeals path.
+
+## Deployment order
+
+1. Deploy GamlrPlayerIdentityRegistryV2.
+2. Deploy GamlrGameRegistryV2.
+3. Deploy GamlrGameDataRegistryV2 with both registry addresses.
+4. Verify all deployed bytecode and constructor arguments.
+5. Register a game and grant a dedicated operator wallet.
+6. Create player identities and test player/operator permissions on a test network.
+
+The contracts are intentionally not upgradeable. A future schema or behavior change should use a new deployment and explicit migration/adapter strategy rather than silently changing existing semantics.
+
+## Storage reference format
+
+Storage kinds are numeric constants:
+
+| Kind | URI prefix | Notes |
+|---|---|---|
+| 1 | ipfs:// | Content-addressed; availability still requires pinning |
+| 2 | ar:// | Arweave transaction reference |
+| 3 | https:// | Mutable location; always verify the digest |
+
+Each save reference stores a 32-byte digest, byte size, and schema version. The digest must be computed over the exact stored bytes using an algorithm agreed by the application. The contract does not enforce SHA-256 specifically; publish the algorithm in game metadata and replay manifests.
+
+## Explicitly out of scope
+
+- external account proof for Steam/Xbox/Discord;
+- private social graph and following;
+- chat, moderation, child-safety enforcement;
+- storage upload/pinning and availability monitoring;
+- replay serialization, signature verification, deterministic replay execution;
+- ZK proofs, anti-cheat, tournament settlement, token/NFT economy;
+- cross-chain identity resolution.
+
+These should be separate modules with independent threat models. Public-chain state and events must never contain credentials, raw saves, private messages, or personal information.
