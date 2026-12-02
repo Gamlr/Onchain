@@ -18,6 +18,8 @@ interface IPlayerIdentityRegistryV2 {
 
 /// @notice Registers games and grants narrowly-scoped write access to their operators.
 contract GamlrGameRegistryV2 is IGameRegistryV2 {
+    uint256 public constant MAX_METADATA_URI_LENGTH = 512;
+
     error ZeroAddress();
     error UnknownGame();
     error NotGameOwner();
@@ -62,7 +64,7 @@ contract GamlrGameRegistryV2 is IGameRegistryV2 {
         uint32 schemaVersion,
         uint32 gameVersion
     ) external returns (bytes32 gameId) {
-        if (bytes(metadataURI).length == 0 || metadataDigest == bytes32(0) || schemaVersion == 0 || gameVersion == 0) {
+        if (bytes(metadataURI).length == 0 || bytes(metadataURI).length > MAX_METADATA_URI_LENGTH || metadataDigest == bytes32(0) || schemaVersion == 0 || gameVersion == 0) {
             revert InvalidMetadata();
         }
         gameId = keccak256(abi.encode("GAMLR_GAME_V2", block.chainid, msg.sender, nonce++));
@@ -247,6 +249,9 @@ contract GamlrPlayerIdentityRegistryV2 is IPlayerIdentityRegistryV2 {
 
 /// @notice Game-scoped saves and progression. Large payloads stay off-chain; only typed commitments are stored here.
 contract GamlrGameDataRegistryV2 {
+    uint256 public constant MAX_METADATA_URI_LENGTH = 512;
+    uint256 public constant MAX_STORAGE_URI_LENGTH = 512;
+
     error UnknownGame();
     error UnknownPlayer();
     error NotAuthorized();
@@ -375,7 +380,7 @@ contract GamlrGameDataRegistryV2 {
     ) external validGame(gameId) {
         if (identityRegistry.ownerOf(playerId) == address(0)) revert UnknownPlayer();
         if (!identityRegistry.walletBelongsTo(playerId, msg.sender)) revert NotAuthorized();
-        if (bytes(metadataURI).length == 0 || metadataDigest == bytes32(0)) revert InvalidReference();
+        if (bytes(metadataURI).length == 0 || bytes(metadataURI).length > MAX_METADATA_URI_LENGTH || metadataDigest == bytes32(0)) revert InvalidReference();
         gameProfiles[gameId][playerId] = GameProfile(metadataURI, metadataDigest, uint64(block.timestamp));
         emit GameProfileUpdated(gameId, playerId, metadataURI, metadataDigest);
     }
@@ -515,6 +520,7 @@ contract GamlrGameDataRegistryV2 {
         if (
             reference_.storageKind < STORAGE_IPFS ||
             reference_.storageKind > STORAGE_HTTPS ||
+            bytes(reference_.uri).length > MAX_STORAGE_URI_LENGTH ||
             reference_.digest == bytes32(0) ||
             reference_.size == 0 ||
             reference_.schemaVersion == 0 ||
