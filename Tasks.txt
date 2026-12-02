@@ -2,13 +2,13 @@
 
 ## Delivered in this repository
 
-- [x] V1 Solidity registry and ethers wrapper (legacy prototype; not production-ready).
-- [x] V2 game registry with game-scoped owner/operator permissions.
-- [x] V2 player identity registry with wallet linking, unlinking, and owner rotation.
-- [x] V2 game-scoped profile references.
-- [x] V2 versioned save slots with typed storage references and bounded pagination.
-- [x] V2 game-operator-gated scores, achievements, missions, playtime, and XP events.
-- [x] V2 ethers v6 SDK and human-readable ABIs.
+- [x] original Solidity registry and ethers wrapper (legacy prototype; not production-ready).
+- [x] game registry with game-scoped owner/operator permissions.
+- [x] player identity registry with wallet linking, unlinking, and owner rotation.
+- [x] game-scoped profile references.
+- [x] versioned save slots with typed storage references and bounded pagination.
+- [x] game-operator-gated scores, achievements, missions, playtime, and XP events.
+- [x] ethers v6 SDK and human-readable ABIs.
 - [x] Architecture and replay-package design documents.
 - [x] Foundry project configuration and initial smoke tests.
 
@@ -44,4 +44,4 @@
 
 ## Historical tasks
 
-The original V1 checklist described field coverage, not end-to-end feature completion. It is intentionally superseded by this status file.
+The original original checklist described field coverage, not end-to-end feature completion. It is intentionally superseded by this status file.
