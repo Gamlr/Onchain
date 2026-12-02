@@ -31,6 +31,8 @@ export const GAMLR_ONCHAIN_V2_ABI = {
     'event WalletUnlinked(bytes32 indexed playerId, address indexed wallet)'
   ],
   gameData: [
+    'function setOperatorConsent(bytes32 gameId, bytes32 playerId, address operator, uint256 permissions)',
+    'function playerOperatorConsent(bytes32 gameId, bytes32 playerId, address operator) view returns (uint256)',
     'function setGameProfile(bytes32 gameId, bytes32 playerId, string metadataURI, bytes32 metadataDigest)',
     'function setSave(bytes32 gameId, bytes32 playerId, bytes32 slotId, (uint8 storageKind, string uri, bytes32 digest, uint64 size, uint32 schemaVersion) reference_)',
     'function recordScore(bytes32 gameId, bytes32 playerId, bytes32 leaderboardId, uint256 value)',
@@ -45,6 +47,7 @@ export const GAMLR_ONCHAIN_V2_ABI = {
     'function getSaveVersions(bytes32 gameId, bytes32 playerId, bytes32 slotId, uint256 offset, uint256 limit) view returns (((uint8 storageKind, string uri, bytes32 digest, uint64 size, uint32 schemaVersion) reference_, uint64 updatedAt, uint64 revision)[])',
     'function getScores(bytes32 gameId, bytes32 playerId, uint256 offset, uint256 limit) view returns ((bytes32 leaderboardId, uint256 value, uint64 recordedAt)[])',
     'function getMission(bytes32 gameId, bytes32 playerId, bytes32 missionId) view returns ((bytes32 status, uint64 updatedAt))',
+    'event PlayerOperatorConsentUpdated(bytes32 indexed gameId, bytes32 indexed playerId, address indexed operator, uint256 permissions)',
     'event SaveVersionAdded(bytes32 indexed gameId, bytes32 indexed playerId, bytes32 indexed slotId, uint64 revision, bytes32 digest, string uri)',
     'event ScoreRecorded(bytes32 indexed gameId, bytes32 indexed playerId, bytes32 indexed leaderboardId, uint256 value)',
     'event AchievementUnlocked(bytes32 indexed gameId, bytes32 indexed playerId, bytes32 indexed achievementId)',
