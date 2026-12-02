@@ -76,7 +76,9 @@ contract GamlrOnchainV2Test {
 
     function testIdentityCanLinkAndUnlinkWallet() public {
         address secondary = address(0xCAFE);
-        identity.linkWallet(playerId, secondary);
+        identity.proposeWalletLink(playerId, secondary);
+        vm.prank(secondary);
+        identity.acceptWalletLink(playerId);
         require(identity.walletBelongsTo(playerId, secondary), "wallet not linked");
         identity.unlinkWallet(playerId, secondary);
         require(!identity.walletBelongsTo(playerId, secondary), "wallet still linked");
