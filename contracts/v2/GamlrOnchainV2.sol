@@ -143,10 +143,14 @@ contract GamlrPlayerIdentityRegistryV2 is IPlayerIdentityRegistryV2 {
     mapping(bytes32 => Identity) private identities;
     mapping(address => bytes32) private walletToPlayerId;
     mapping(address => uint256) private nonces;
+    mapping(bytes32 => mapping(address => bool)) public pendingWalletLinks;
+    mapping(bytes32 => address) public pendingIdentityOwner;
 
     event IdentityCreated(bytes32 indexed playerId, address indexed owner);
+    event WalletLinkProposed(bytes32 indexed playerId, address indexed wallet);
     event WalletLinked(bytes32 indexed playerId, address indexed wallet);
     event WalletUnlinked(bytes32 indexed playerId, address indexed wallet);
+    event IdentityOwnershipProposed(bytes32 indexed playerId, address indexed proposedOwner);
     event IdentityOwnershipTransferred(bytes32 indexed playerId, address indexed previousOwner, address indexed newOwner);
 
     modifier onlyIdentityOwner(bytes32 playerId) {
@@ -164,11 +168,21 @@ contract GamlrPlayerIdentityRegistryV2 is IPlayerIdentityRegistryV2 {
         emit IdentityCreated(playerId, msg.sender);
     }
 
-    function linkWallet(bytes32 playerId, address wallet) external onlyIdentityOwner(playerId) {
+    /// @notice Identity owner proposes a link; the target wallet must accept it itself.
+    function proposeWalletLink(bytes32 playerId, address wallet) external onlyIdentityOwner(playerId) {
         if (wallet == address(0)) revert ZeroAddress();
         if (walletToPlayerId[wallet] != bytes32(0)) revert WalletAlreadyLinked();
-        walletToPlayerId[wallet] = playerId;
-        emit WalletLinked(playerId, wallet);
+        pendingWalletLinks[playerId][wallet] = true;
+        emit WalletLinkProposed(playerId, wallet);
+    }
+
+    function acceptWalletLink(bytes32 playerId) external {
+        if (!identities[playerId].exists) revert IdentityNotFound();
+        if (!pendingWalletLinks[playerId][msg.sender]) revert NotIdentityOwner();
+        if (walletToPlayerId[msg.sender] != bytes32(0)) revert WalletAlreadyLinked();
+        delete pendingWalletLinks[playerId][msg.sender];
+        walletToPlayerId[msg.sender] = playerId;
+        emit WalletLinked(playerId, msg.sender);
     }
 
     function unlinkWallet(bytes32 playerId, address wallet) external onlyIdentityOwner(playerId) {
@@ -178,15 +192,26 @@ contract GamlrPlayerIdentityRegistryV2 is IPlayerIdentityRegistryV2 {
         emit WalletUnlinked(playerId, wallet);
     }
 
-    function transferIdentityOwnership(bytes32 playerId, address newOwner) external onlyIdentityOwner(playerId) {
+    /// @notice Ownership changes are two-step so the destination wallet must consent.
+    function proposeIdentityOwnership(bytes32 playerId, address newOwner) external onlyIdentityOwner(playerId) {
         if (newOwner == address(0)) revert ZeroAddress();
         bytes32 existing = walletToPlayerId[newOwner];
         if (existing != bytes32(0) && existing != playerId) revert WalletAlreadyLinked();
+        pendingIdentityOwner[playerId] = newOwner;
+        emit IdentityOwnershipProposed(playerId, newOwner);
+    }
+
+    function acceptIdentityOwnership(bytes32 playerId) external {
+        if (!identities[playerId].exists) revert IdentityNotFound();
+        if (pendingIdentityOwner[playerId] != msg.sender) revert NotIdentityOwner();
+        bytes32 existing = walletToPlayerId[msg.sender];
+        if (existing != bytes32(0) && existing != playerId) revert WalletAlreadyLinked();
         address previous = identities[playerId].owner;
         delete walletToPlayerId[previous];
-        identities[playerId].owner = newOwner;
-        walletToPlayerId[newOwner] = playerId;
-        emit IdentityOwnershipTransferred(playerId, previous, newOwner);
+        identities[playerId].owner = msg.sender;
+        walletToPlayerId[msg.sender] = playerId;
+        delete pendingIdentityOwner[playerId];
+        emit IdentityOwnershipTransferred(playerId, previous, msg.sender);
     }
 
     function ownerOf(bytes32 playerId) external view returns (address) {
