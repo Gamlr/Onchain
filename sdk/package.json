@@ -1,0 +1,13 @@
+{
+  "name": "@gamlr/onchain-sdk",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Ethers v6 SDK for Gamlr Onchain registries",
+  "peerDependencies": {
+    "ethers": "^6.0.0"
+  },
+  "exports": {
+    ".": "./src/v2.js",
+    "./legacy": "./src/index.js"
+  }
+}
