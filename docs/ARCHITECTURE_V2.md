@@ -21,16 +21,17 @@ Wallet linking proves control of the linked wallet only when the linking transac
 
 ### GamlrGameRegistryV2
 
-A game registers a metadata URI, content digest, schema version, and game version. The registering wallet owns the game. The owner can update metadata, transfer ownership, and grant/revoke operator access.
+A game registers a metadata URI, content digest, schema version, and game version. The registering wallet owns the game. The owner can update metadata, transfer ownership, and grant/revoke operator capabilities (save, score, achievement, mission, playtime, and experience) independently.
 
-An operator is trusted by the game owner to submit that game's progression events. This is an authorization boundary, not an anti-cheat proof. Use multisig or a carefully managed operational wallet for production ownership; operator key rotation and granular capabilities remain follow-up work.
+An operator is trusted by the game owner to submit only the capabilities explicitly granted to it. The game owner itself has all capabilities. This is an authorization boundary, not an anti-cheat proof. Use multisig or a carefully managed operational wallet for production ownership; operator key rotation and granular capabilities remain follow-up work.
 
 ### GamlrGameDataRegistryV2
 
 All game-specific data is keyed by gameId and playerId.
 
 - Player wallet: can set their own game profile and save references.
-- Game operator: can write saves and attest scores, achievements, missions, playtime, and XP.
+- Operator with SAVE permission: can write save references for that game.
+- Game operator with matching capability: can attest scores, achievements, missions, playtime, and XP.
 - Save slots: use a stable bytes32 slot ID and append revisions rather than overwrite history.
 - Achievements: unique per game/player/achievement ID.
 - Missions: current state is updated by key; events preserve the transition history.
