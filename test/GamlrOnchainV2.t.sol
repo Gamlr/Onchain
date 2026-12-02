@@ -125,4 +125,20 @@ contract GamlrOnchainV2Test {
         identity.acceptWalletLink(playerId);
     }
 
+    function testDuplicateAchievementAndSessionAreRejected() public {
+        bytes32 achievementId = keccak256("first-win");
+        vm.prank(operator);
+        data.unlockAchievement(gameId, playerId, achievementId);
+        vm.expectRevert();
+        vm.prank(operator);
+        data.unlockAchievement(gameId, playerId, achievementId);
+
+        bytes32 sessionId = keccak256("session-duplicate");
+        vm.prank(operator);
+        data.addPlaytime(gameId, playerId, sessionId, 30);
+        vm.expectRevert();
+        vm.prank(operator);
+        data.addPlaytime(gameId, playerId, sessionId, 30);
+    }
+
 }
