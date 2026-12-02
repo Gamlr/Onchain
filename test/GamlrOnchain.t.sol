@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import "../contracts//GamlrOnchain.sol";
+import "../contracts/GamlrOnchainRegistries.sol";
 
 interface Vm {
     function prank(address) external;
@@ -38,8 +38,8 @@ contract GamlrOnchainTest {
     function testGameScopedSaveAndRevisionHistory() public {
         GamlrGameDataRegistry.StorageReference memory ref = GamlrGameDataRegistry.StorageReference({
             storageKind: 1,
-            uri: "ipfs://bafy-save-v1",
-            digest: keccak256("save-v1"),
+            uri: "ipfs://bafy-save-a",
+            digest: keccak256("save-a"),
             size: 128,
             schemaVersion: 1
         });
