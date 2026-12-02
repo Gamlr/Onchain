@@ -18,7 +18,8 @@
 - [ ] Security audit and threat-model review before deployment.
 - [ ] Deployment scripts, deterministic deployment/verification, and network configuration.
 - [ ] External account ownership attestations (Steam, Xbox, Discord, etc.).
-- [ ] Player-consent/delegation model for game operators beyond game-level authorization.
+- [x] Basic per-player, per-game, per-operator consent with capability masks and revocation.
+- [ ] Signed/off-chain delegation and consent UX.
 - [ ] External storage upload, pinning, redundancy, retrieval, and availability monitoring.
 - [ ] Replay package builder, canonical serialization, signatures, verifier, and replay runner.
 - [ ] Indexer and paginated HTTP/API query service.
