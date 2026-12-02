@@ -330,6 +330,11 @@ contract GamlrGameDataRegistryV2 {
         if (identityRegistry.ownerOf(playerId) == address(0)) revert UnknownPlayer();
         if (!identityRegistry.walletBelongsTo(playerId, msg.sender) || operator == address(0)) revert NotAuthorized();
         if ((permissions & ~uint256(63)) != 0) revert NotAuthorized();
+        for (uint256 permission = 1; permission <= (1 << 5); permission <<= 1) {
+            if ((permissions & permission) != 0 && !gameRegistry.hasPermission(gameId, operator, permission)) {
+                revert NotAuthorized();
+            }
+        }
         playerOperatorConsent[gameId][playerId][operator] = permissions;
         emit PlayerOperatorConsentUpdated(gameId, playerId, operator, permissions);
     }
