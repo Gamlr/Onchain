@@ -72,8 +72,12 @@ export class GamlrOnchainV2SDK {
     );
   }
 
-  setGameOperator(gameId, operator, enabled = true) {
-    return this.gameRegistry.setOperator(gameId, operator, enabled);
+  setGameOperatorPermissions(gameId, operator, permissions) {
+    return this.gameRegistry.setOperatorPermissions(gameId, operator, permissions);
+  }
+
+  getGameOperatorPermissions(gameId, operator) {
+    return this.gameRegistry.getOperatorPermissions(gameId, operator);
   }
 
   updateGameMetadata(gameId, metadata) {
@@ -144,5 +148,9 @@ export class GamlrOnchainV2SDK {
 
   getMission(gameId, playerId, missionId) {
     return this.gameData.getMission(gameId, playerId, missionId);
+  }
+
+  getAchievementIds(gameId, playerId, offset = 0, limit = 25) {
+    return this.gameData.getAchievementIds(gameId, playerId, offset, limit);
   }
 }
