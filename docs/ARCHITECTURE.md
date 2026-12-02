@@ -1,4 +1,4 @@
-# Gamlr Onchain  architecture
+# Gamlr Onchain architecture
 
 ## Goals
 
