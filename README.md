@@ -4,22 +4,22 @@ Gamlr Onchain is an interoperable game-data infrastructure project. It separates
 
 ## Current implementation status
 
-- **V1 (legacy):** contracts/GamlrOnchainRegistry.sol and sdk/src/index.js are retained for historical compatibility and experimentation. V1 is not recommended for new deployments: its data is keyed only by wallet, the deployer can mutate any player's records, and several methods append records despite names implying updates.
-- **V2 foundations:** contracts/v2/GamlrOnchainV2.sol introduces separate game, player-identity, and game-data registries. The V2 SDK is in sdk/src/v2.js with ABIs in sdk/src/abi-v2.js.
+- **Original prototype:** contracts/GamlrOnchainRegistry.sol and sdk/src/index.js are retained for historical compatibility and experimentation. The original prototype is not recommended for new deployments: its data is keyed only by wallet, the deployer can mutate any player's records, and several methods append records despite names implying updates.
+- **Current contracts:** contracts/GamlrOnchainRegistries.sol introduces separate game, player-identity, and game-data registries. The ethers v6 SDK is in sdk/src/onchain.js with ABIs in sdk/src/abi-onchain.js.
 
-V2 is a foundation, not a production certification. Audit, deployment scripts, end-to-end storage adapters, indexer, replay verifier, and broader test coverage remain outstanding.
+This is a foundation, not a production certification. Audit, deployment scripts, end-to-end storage adapters, indexer, replay verifier, and broader test coverage remain outstanding.
 
-## V2 contract model
+## Contract model
 
-1. GamlrGameRegistryV2: game IDs, metadata versioning, game ownership, and per-game operator permissions.
-2. GamlrPlayerIdentityRegistryV2: stable player IDs with explicitly linked wallet addresses and ownership rotation.
-3. GamlrGameDataRegistryV2: game-scoped profiles, versioned save references, scores, achievements, missions, playtime, and XP events.
+1. GamlrGameRegistry: game IDs, metadata versioning, game ownership, and per-game operator permissions.
+2. GamlrPlayerIdentityRegistry: stable player IDs with explicitly linked wallet addresses and ownership rotation.
+3. GamlrGameDataRegistry: game-scoped profiles, versioned save references, scores, achievements, missions, playtime, and XP events.
 
-See docs/ARCHITECTURE_V2.md for trust boundaries and deployment order.
+See docs/ARCHITECTURE.md for trust boundaries and deployment order.
 
 ## Storage references
 
-Large payloads remain off-chain. V2 save references include storage kind (1 = IPFS, 2 = Arweave, 3 = HTTPS), URI matching the selected kind, a 32-byte content digest, byte size, and schema version.
+Large payloads remain off-chain. Save references include storage kind (1 = IPFS, 2 = Arweave, 3 = HTTPS), URI matching the selected kind, a 32-byte content digest, byte size, and schema version.
 
 A digest proves byte-level integrity when independently recomputed. It does not prove who created the content, whether gameplay was legitimate, or whether the object will remain available. IPFS requires pinning/availability operations; HTTPS is mutable and must always be checked against the digest.
 
@@ -31,7 +31,7 @@ The Solidity sources target Solidity ^0.8.24. Foundry configuration and a depend
 
 The SDK expects ethers v6 and an application-provided signer or provider:
 
-    import { GamlrOnchainV2SDK } from './sdk/src/v2.js';
+    import { GamlrOnchainSDK } from './sdk/src/onchain.js';
 
     const gamlr = new GamlrOnchainV2SDK({
       ethers,
