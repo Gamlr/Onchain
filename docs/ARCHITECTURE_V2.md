@@ -15,7 +15,7 @@ V2 establishes boundaries that were missing from the V1 prototype:
 
 ### GamlrPlayerIdentityRegistryV2
 
-A player creates a bytes32 identity and becomes its owner. The owner proposes wallet links and ownership rotation, but the destination wallet must accept the association itself. The owner can unlink wallets. The identity ID is not a real-world identity and must not encode personal information.
+A player creates a bytes32 identity and becomes its owner. The owner proposes wallet links and ownership rotation, but the destination wallet must accept the association itself. Ownership rotation invalidates outstanding wallet-link proposals. The owner can cancel pending proposals and unlink wallets. The identity ID is not a real-world identity and must not encode personal information.
 
 Wallet linking requires both identity-owner proposal and target-wallet acceptance, proving control of both wallets. It does not prove ownership of a third-party platform account. External account linking requires a separate provider/attestor integration and is not implemented here.
 
