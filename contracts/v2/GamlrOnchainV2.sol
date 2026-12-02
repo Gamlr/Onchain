@@ -7,6 +7,7 @@ pragma solidity ^0.8.24;
 
 interface IGameRegistryV2 {
     function isOperator(bytes32 gameId, address account) external view returns (bool);
+    function hasPermission(bytes32 gameId, address account, uint256 permission) external view returns (bool);
     function gameExists(bytes32 gameId) external view returns (bool);
 }
 
@@ -33,12 +34,20 @@ contract GamlrGameRegistryV2 is IGameRegistryV2 {
     }
 
     mapping(bytes32 => Game) private games;
-    mapping(bytes32 => mapping(address => bool)) private operators;
+    uint256 public constant PERMISSION_SAVE = 1 << 0;
+    uint256 public constant PERMISSION_SCORE = 1 << 1;
+    uint256 public constant PERMISSION_ACHIEVEMENT = 1 << 2;
+    uint256 public constant PERMISSION_MISSION = 1 << 3;
+    uint256 public constant PERMISSION_PLAYTIME = 1 << 4;
+    uint256 public constant PERMISSION_EXPERIENCE = 1 << 5;
+    uint256 public constant ALL_PERMISSIONS = (1 << 6) - 1;
+
+    mapping(bytes32 => mapping(address => uint256)) private operatorPermissions;
     uint256 private nonce;
 
     event GameRegistered(bytes32 indexed gameId, address indexed owner, string metadataURI, bytes32 metadataDigest);
     event GameMetadataUpdated(bytes32 indexed gameId, string metadataURI, bytes32 metadataDigest, uint32 schemaVersion, uint32 gameVersion);
-    event GameOperatorUpdated(bytes32 indexed gameId, address indexed operator, bool enabled);
+    event GameOperatorPermissionsUpdated(bytes32 indexed gameId, address indexed operator, uint256 permissions);
     event GameOwnershipTransferred(bytes32 indexed gameId, address indexed previousOwner, address indexed newOwner);
 
     modifier onlyGameOwner(bytes32 gameId) {
@@ -79,10 +88,11 @@ contract GamlrGameRegistryV2 is IGameRegistryV2 {
         emit GameMetadataUpdated(gameId, metadataURI, metadataDigest, schemaVersion, gameVersion);
     }
 
-    function setOperator(bytes32 gameId, address operator, bool enabled) external onlyGameOwner(gameId) {
+    function setOperatorPermissions(bytes32 gameId, address operator, uint256 permissions) external onlyGameOwner(gameId) {
         if (operator == address(0)) revert ZeroAddress();
-        operators[gameId][operator] = enabled;
-        emit GameOperatorUpdated(gameId, operator, enabled);
+        if ((permissions & ~ALL_PERMISSIONS) != 0) revert NotAuthorized();
+        operatorPermissions[gameId][operator] = permissions;
+        emit GameOperatorPermissionsUpdated(gameId, operator, permissions);
     }
 
     function transferGameOwnership(bytes32 gameId, address newOwner) external onlyGameOwner(gameId) {
@@ -93,7 +103,18 @@ contract GamlrGameRegistryV2 is IGameRegistryV2 {
     }
 
     function isOperator(bytes32 gameId, address account) external view returns (bool) {
-        return games[gameId].exists && (games[gameId].owner == account || operators[gameId][account]);
+        return games[gameId].exists &&
+            (games[gameId].owner == account || operatorPermissions[gameId][account] != 0);
+    }
+
+    function hasPermission(bytes32 gameId, address account, uint256 permission) external view returns (bool) {
+        if (!games[gameId].exists || permission == 0) return false;
+        if (games[gameId].owner == account) return true;
+        return (operatorPermissions[gameId][account] & permission) == permission;
+    }
+
+    function getOperatorPermissions(bytes32 gameId, address operator) external view returns (uint256) {
+        return operatorPermissions[gameId][operator];
     }
 
     function gameExists(bytes32 gameId) external view returns (bool) {
@@ -256,18 +277,18 @@ contract GamlrGameDataRegistryV2 {
         _;
     }
 
-    modifier playerOrGameOperator(bytes32 gameId, bytes32 playerId) {
+    modifier playerOrSaveOperator(bytes32 gameId, bytes32 playerId) {
         if (identityRegistry.ownerOf(playerId) == address(0)) revert UnknownPlayer();
         if (
             !identityRegistry.walletBelongsTo(playerId, msg.sender) &&
-            !gameRegistry.isOperator(gameId, msg.sender)
+            !gameRegistry.hasPermission(gameId, msg.sender, 1 << 0)
         ) revert NotAuthorized();
         _;
     }
 
-    modifier onlyGameOperator(bytes32 gameId, bytes32 playerId) {
+    modifier onlyGameOperator(bytes32 gameId, bytes32 playerId, uint256 permission) {
         if (identityRegistry.ownerOf(playerId) == address(0)) revert UnknownPlayer();
-        if (!gameRegistry.isOperator(gameId, msg.sender)) revert NotAuthorized();
+        if (!gameRegistry.hasPermission(gameId, msg.sender, permission)) revert NotAuthorized();
         _;
     }
 
@@ -276,7 +297,7 @@ contract GamlrGameDataRegistryV2 {
         bytes32 playerId,
         string calldata metadataURI,
         bytes32 metadataDigest
-    ) external validGame(gameId) playerOrGameOperator(gameId, playerId) {
+    ) external validGame(gameId) playerOrSaveOperator(gameId, playerId) {
         if (bytes(metadataURI).length == 0 || metadataDigest == bytes32(0)) revert InvalidReference();
         // Operators may not overwrite the player's game-specific profile.
         if (!identityRegistry.walletBelongsTo(playerId, msg.sender)) revert NotAuthorized();
@@ -303,7 +324,7 @@ contract GamlrGameDataRegistryV2 {
         bytes32 playerId,
         bytes32 leaderboardId,
         uint256 value
-    ) external validGame(gameId) onlyGameOperator(gameId, playerId) {
+    ) external validGame(gameId) onlyGameOperator(gameId, playerId, 1 << 1) {
         if (leaderboardId == bytes32(0)) revert InvalidReference();
         scores[gameId][playerId].push(Score(leaderboardId, value, uint64(block.timestamp)));
         emit ScoreRecorded(gameId, playerId, leaderboardId, value);
@@ -313,7 +334,7 @@ contract GamlrGameDataRegistryV2 {
         bytes32 gameId,
         bytes32 playerId,
         bytes32 achievementId
-    ) external validGame(gameId) onlyGameOperator(gameId, playerId) {
+    ) external validGame(gameId) onlyGameOperator(gameId, playerId, 1 << 2) {
         if (achievementId == bytes32(0)) revert InvalidReference();
         if (achievementUnlocked[gameId][playerId][achievementId]) revert DuplicateEvent();
         achievementUnlocked[gameId][playerId][achievementId] = true;
@@ -326,7 +347,7 @@ contract GamlrGameDataRegistryV2 {
         bytes32 playerId,
         bytes32 missionId,
         bytes32 status
-    ) external validGame(gameId) onlyGameOperator(gameId, playerId) {
+    ) external validGame(gameId) onlyGameOperator(gameId, playerId, 1 << 3) {
         if (missionId == bytes32(0) || status == bytes32(0)) revert InvalidReference();
         missions[gameId][playerId][missionId] = Mission(status, uint64(block.timestamp));
         emit MissionUpdated(gameId, playerId, missionId, status);
@@ -337,7 +358,7 @@ contract GamlrGameDataRegistryV2 {
         bytes32 playerId,
         bytes32 sessionId,
         uint64 secondsAdded
-    ) external validGame(gameId) onlyGameOperator(gameId, playerId) {
+    ) external validGame(gameId) onlyGameOperator(gameId, playerId, 1 << 4) {
         if (sessionId == bytes32(0) || secondsAdded == 0) revert InvalidReference();
         if (consumedSessionIds[gameId][playerId][sessionId]) revert DuplicateEvent();
         consumedSessionIds[gameId][playerId][sessionId] = true;
@@ -350,7 +371,7 @@ contract GamlrGameDataRegistryV2 {
         bytes32 playerId,
         uint256 amount,
         bytes32 reasonId
-    ) external validGame(gameId) onlyGameOperator(gameId, playerId) {
+    ) external validGame(gameId) onlyGameOperator(gameId, playerId, 1 << 5) {
         if (reasonId == bytes32(0)) revert InvalidReference();
         emit ExperienceRecorded(gameId, playerId, amount, reasonId);
     }
@@ -396,8 +417,19 @@ contract GamlrGameDataRegistryV2 {
         for (uint256 i; i < page.length; ++i) page[i] = entries[offset + i];
     }
 
-    function getAchievementIds(bytes32 gameId, bytes32 playerId) external view returns (bytes32[] memory) {
-        return achievementKeys[gameId][playerId];
+    function getAchievementIds(
+        bytes32 gameId,
+        bytes32 playerId,
+        uint256 offset,
+        uint256 limit
+    ) external view returns (bytes32[] memory page) {
+        if (limit == 0 || limit > 100) revert InvalidPage();
+        bytes32[] storage entries = achievementKeys[gameId][playerId];
+        if (offset >= entries.length) return new bytes32[](0);
+        uint256 end = offset + limit;
+        if (end > entries.length) end = entries.length;
+        page = new bytes32[](end - offset);
+        for (uint256 i; i < page.length; ++i) page[i] = entries[offset + i];
     }
 
     function getMission(bytes32 gameId, bytes32 playerId, bytes32 missionId) external view returns (Mission memory) {
