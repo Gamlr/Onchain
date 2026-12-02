@@ -47,7 +47,7 @@ Create a player identity and a game before writing game-scoped data. A game owne
 
 - Public-chain data and events are public and permanent. Do not put personal data, private social graphs, raw saves, credentials, or information about minors on-chain.
 - Game operators are trusted to attest gameplay events. Operator authorization is not anti-cheat and does not prove an event is true.
-- Wallet linking is an on-chain authorization controlled by the identity owner. It does not verify external Steam/Xbox/Discord account ownership.
+- Wallet linking and identity-owner rotation use two-step proposals that require acceptance by the destination wallet. This proves control of both wallet keys, but does not verify external Steam/Xbox/Discord account ownership.
 - No token, NFT, wallet, or transaction is required by the conceptual product for every gameplay action. Applications should batch or defer settlement where appropriate.
 - Social following, private messaging, moderation, external account attestations, tournament logic, and replay validation are deliberately not represented as complete features in this contract version.
 
