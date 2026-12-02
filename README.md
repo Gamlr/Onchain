@@ -33,7 +33,7 @@ The SDK expects ethers v6 and an application-provided signer or provider:
 
     import { GamlrOnchainSDK } from './sdk/src/onchain.js';
 
-    const gamlr = new GamlrOnchainV2SDK({
+    const gamlr = new GamlrOnchainSDK({
       ethers,
       gameRegistryAddress,
       identityRegistryAddress,
@@ -53,4 +53,4 @@ Create a player identity and a game before writing game-scoped data. A game owne
 
 ## Roadmap
 
-See docs/ARCHITECTURE_V2.md and docs/REPLAY_PACKAGE_SPEC.md. Roadmap items are proposals until implemented and tested end-to-end.
+See docs/ARCHITECTURE.md and docs/REPLAY_PACKAGE_SPEC.md. Roadmap items are proposals until implemented and tested end-to-end.
