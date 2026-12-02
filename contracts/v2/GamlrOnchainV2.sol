@@ -145,6 +145,8 @@ contract GamlrPlayerIdentityRegistryV2 is IPlayerIdentityRegistryV2 {
     mapping(address => bytes32) private walletToPlayerId;
     mapping(address => uint256) private nonces;
     mapping(bytes32 => mapping(address => bool)) public pendingWalletLinks;
+    mapping(bytes32 => mapping(address => uint256)) public pendingWalletLinkEpoch;
+    mapping(bytes32 => uint256) public identityEpoch;
     mapping(bytes32 => address) public pendingIdentityOwner;
 
     event IdentityCreated(bytes32 indexed playerId, address indexed owner);
@@ -174,14 +176,19 @@ contract GamlrPlayerIdentityRegistryV2 is IPlayerIdentityRegistryV2 {
         if (wallet == address(0)) revert ZeroAddress();
         if (walletToPlayerId[wallet] != bytes32(0)) revert WalletAlreadyLinked();
         pendingWalletLinks[playerId][wallet] = true;
+        pendingWalletLinkEpoch[playerId][wallet] = identityEpoch[playerId];
         emit WalletLinkProposed(playerId, wallet);
     }
 
     function acceptWalletLink(bytes32 playerId) external {
         if (!identities[playerId].exists) revert IdentityNotFound();
-        if (!pendingWalletLinks[playerId][msg.sender]) revert NotIdentityOwner();
+        if (
+            !pendingWalletLinks[playerId][msg.sender] ||
+            pendingWalletLinkEpoch[playerId][msg.sender] != identityEpoch[playerId]
+        ) revert NotIdentityOwner();
         if (walletToPlayerId[msg.sender] != bytes32(0)) revert WalletAlreadyLinked();
         delete pendingWalletLinks[playerId][msg.sender];
+        delete pendingWalletLinkEpoch[playerId][msg.sender];
         walletToPlayerId[msg.sender] = playerId;
         emit WalletLinked(playerId, msg.sender);
     }
@@ -212,7 +219,17 @@ contract GamlrPlayerIdentityRegistryV2 is IPlayerIdentityRegistryV2 {
         identities[playerId].owner = msg.sender;
         walletToPlayerId[msg.sender] = playerId;
         delete pendingIdentityOwner[playerId];
+        identityEpoch[playerId] += 1;
         emit IdentityOwnershipTransferred(playerId, previous, msg.sender);
+    }
+
+    function cancelWalletLink(bytes32 playerId, address wallet) external onlyIdentityOwner(playerId) {
+        delete pendingWalletLinks[playerId][wallet];
+        delete pendingWalletLinkEpoch[playerId][wallet];
+    }
+
+    function cancelIdentityOwnership(bytes32 playerId) external onlyIdentityOwner(playerId) {
+        delete pendingIdentityOwner[playerId];
     }
 
     function ownerOf(bytes32 playerId) external view returns (address) {
