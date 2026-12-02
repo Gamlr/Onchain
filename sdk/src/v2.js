@@ -46,16 +46,24 @@ export class GamlrOnchainV2SDK {
     return this.identityRegistry.createIdentity();
   }
 
-  linkWallet(playerId, wallet) {
-    return this.identityRegistry.linkWallet(playerId, wallet);
+  proposeWalletLink(playerId, wallet) {
+    return this.identityRegistry.proposeWalletLink(playerId, wallet);
+  }
+
+  acceptWalletLink(playerId) {
+    return this.identityRegistry.acceptWalletLink(playerId);
   }
 
   unlinkWallet(playerId, wallet) {
     return this.identityRegistry.unlinkWallet(playerId, wallet);
   }
 
-  transferIdentityOwnership(playerId, newOwner) {
-    return this.identityRegistry.transferIdentityOwnership(playerId, newOwner);
+  proposeIdentityOwnership(playerId, newOwner) {
+    return this.identityRegistry.proposeIdentityOwnership(playerId, newOwner);
+  }
+
+  acceptIdentityOwnership(playerId) {
+    return this.identityRegistry.acceptIdentityOwnership(playerId);
   }
 
   playerIdOf(wallet) {
