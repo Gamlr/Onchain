@@ -7,7 +7,7 @@
     "ethers": "^6.0.0"
   },
   "exports": {
-    ".": "./src/v2.js",
+    ".": "./src/onchain.js",
     "./legacy": "./src/index.js"
   }
 }
