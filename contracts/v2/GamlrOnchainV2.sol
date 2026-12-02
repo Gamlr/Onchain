@@ -79,7 +79,7 @@ contract GamlrGameRegistryV2 is IGameRegistryV2 {
         uint32 schemaVersion,
         uint32 gameVersion
     ) external onlyGameOwner(gameId) {
-        if (bytes(metadataURI).length == 0 || metadataDigest == bytes32(0) || schemaVersion == 0 || gameVersion == 0) {
+        if (bytes(metadataURI).length == 0 || bytes(metadataURI).length > MAX_METADATA_URI_LENGTH || metadataDigest == bytes32(0) || schemaVersion == 0 || gameVersion == 0) {
             revert InvalidMetadata();
         }
         Game storage game = games[gameId];
