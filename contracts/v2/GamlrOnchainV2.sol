@@ -256,9 +256,11 @@ contract GamlrGameDataRegistryV2 {
     mapping(bytes32 => mapping(bytes32 => bytes32[])) private achievementKeys;
     mapping(bytes32 => mapping(bytes32 => mapping(bytes32 => Mission))) private missions;
     mapping(bytes32 => mapping(bytes32 => uint256)) public totalPlaytimeSeconds;
+    mapping(bytes32 => mapping(bytes32 => mapping(address => uint256))) public playerOperatorConsent;
     mapping(bytes32 => mapping(bytes32 => mapping(bytes32 => bool))) private consumedSessionIds;
 
     event GameProfileUpdated(bytes32 indexed gameId, bytes32 indexed playerId, string metadataURI, bytes32 metadataDigest);
+    event PlayerOperatorConsentUpdated(bytes32 indexed gameId, bytes32 indexed playerId, address indexed operator, uint256 permissions);
     event SaveVersionAdded(bytes32 indexed gameId, bytes32 indexed playerId, bytes32 indexed slotId, uint64 revision, bytes32 digest, string uri);
     event ScoreRecorded(bytes32 indexed gameId, bytes32 indexed playerId, bytes32 indexed leaderboardId, uint256 value);
     event AchievementUnlocked(bytes32 indexed gameId, bytes32 indexed playerId, bytes32 indexed achievementId);
@@ -281,15 +283,40 @@ contract GamlrGameDataRegistryV2 {
         if (identityRegistry.ownerOf(playerId) == address(0)) revert UnknownPlayer();
         if (
             !identityRegistry.walletBelongsTo(playerId, msg.sender) &&
-            !gameRegistry.hasPermission(gameId, msg.sender, 1 << 0)
+            !_operatorAuthorized(gameId, playerId, msg.sender, 1 << 0)
         ) revert NotAuthorized();
         _;
     }
 
     modifier onlyGameOperator(bytes32 gameId, bytes32 playerId, uint256 permission) {
         if (identityRegistry.ownerOf(playerId) == address(0)) revert UnknownPlayer();
-        if (!gameRegistry.hasPermission(gameId, msg.sender, permission)) revert NotAuthorized();
+        if (!_operatorAuthorized(gameId, playerId, msg.sender, permission)) revert NotAuthorized();
         _;
+    }
+
+    /// @notice The player explicitly consents to a game's operator writing selected data categories.
+    /// @dev Consent is per game, player, operator, and capability; the player can revoke it at any time.
+    function setOperatorConsent(
+        bytes32 gameId,
+        bytes32 playerId,
+        address operator,
+        uint256 permissions
+    ) external validGame(gameId) {
+        if (identityRegistry.ownerOf(playerId) == address(0)) revert UnknownPlayer();
+        if (!identityRegistry.walletBelongsTo(playerId, msg.sender) || operator == address(0)) revert NotAuthorized();
+        if ((permissions & ~uint256(63)) != 0) revert NotAuthorized();
+        playerOperatorConsent[gameId][playerId][operator] = permissions;
+        emit PlayerOperatorConsentUpdated(gameId, playerId, operator, permissions);
+    }
+
+    function _operatorAuthorized(
+        bytes32 gameId,
+        bytes32 playerId,
+        address operator,
+        uint256 permission
+    ) private view returns (bool) {
+        return gameRegistry.hasPermission(gameId, operator, permission) &&
+            (playerOperatorConsent[gameId][playerId][operator] & permission) == permission;
     }
 
     function setGameProfile(
