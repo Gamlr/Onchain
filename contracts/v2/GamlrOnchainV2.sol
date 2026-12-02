@@ -301,8 +301,6 @@ contract GamlrGameDataRegistryV2 {
         if (identityRegistry.ownerOf(playerId) == address(0)) revert UnknownPlayer();
         if (!identityRegistry.walletBelongsTo(playerId, msg.sender)) revert NotAuthorized();
         if (bytes(metadataURI).length == 0 || metadataDigest == bytes32(0)) revert InvalidReference();
-        // Operators may not overwrite the player's game-specific profile.
-        if (!identityRegistry.walletBelongsTo(playerId, msg.sender)) revert NotAuthorized();
         gameProfiles[gameId][playerId] = GameProfile(metadataURI, metadataDigest, uint64(block.timestamp));
         emit GameProfileUpdated(gameId, playerId, metadataURI, metadataDigest);
     }
@@ -450,14 +448,14 @@ contract GamlrGameDataRegistryV2 {
     }
 
     function _uriMatchesKind(string calldata uri, uint8 storageKind) private pure returns (bool) {
-        bytes calldata value = bytes(uri);
+        bytes memory value = bytes(uri);
         if (storageKind == STORAGE_IPFS) return _startsWith(value, "ipfs://");
         if (storageKind == STORAGE_ARWEAVE) return _startsWith(value, "ar://");
         if (storageKind == STORAGE_HTTPS) return _startsWith(value, "https://");
         return false;
     }
 
-    function _startsWith(bytes calldata value, string memory prefix) private pure returns (bool) {
+    function _startsWith(bytes memory value, string memory prefix) private pure returns (bool) {
         bytes memory expected = bytes(prefix);
         if (value.length <= expected.length) return false;
         for (uint256 i; i < expected.length; ++i) {
