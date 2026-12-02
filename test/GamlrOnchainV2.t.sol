@@ -124,4 +124,5 @@ contract GamlrOnchainV2Test {
         vm.prank(pendingWallet);
         identity.acceptWalletLink(playerId);
     }
-\n}
+
+}
