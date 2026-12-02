@@ -81,4 +81,23 @@ contract GamlrOnchainV2Test {
         identity.unlinkWallet(playerId, secondary);
         require(!identity.walletBelongsTo(playerId, secondary), "wallet still linked");
     }
+    function testPlayerCanRevokeOperatorConsent() public {
+        data.setOperatorConsent(gameId, playerId, operator, 0);
+        vm.expectRevert();
+        vm.prank(operator);
+        data.recordScore(gameId, playerId, keccak256("ranked"), 100);
+    }
+
+    function testPlayerCanGrantOnlySelectedCapabilities() public {
+        games.setOperatorPermissions(gameId, operator, games.ALL_PERMISSIONS());
+        data.setOperatorConsent(gameId, playerId, operator, games.PERMISSION_SCORE());
+        vm.prank(operator);
+        data.recordScore(gameId, playerId, keccak256("ranked"), 100);
+        require(data.getScores(gameId, playerId, 0, 10).length == 1, "score not recorded");
+
+        vm.expectRevert();
+        vm.prank(operator);
+        data.unlockAchievement(gameId, playerId, keccak256("first-win"));
+    }
+
 }
