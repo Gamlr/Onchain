@@ -5,6 +5,7 @@ import "../contracts/v2/GamlrOnchainV2.sol";
 
 interface Vm {
     function prank(address) external;
+    function expectRevert() external;
 }
 
 contract GamlrOnchainV2Test {
