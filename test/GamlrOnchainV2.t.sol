@@ -30,7 +30,7 @@ contract GamlrOnchainV2Test {
             1,
             1
         );
-        games.setOperator(gameId, operator, true);
+        games.setOperatorPermissions(gameId, operator, games.ALL_PERMISSIONS());
     }
 
     function testGameScopedSaveAndRevisionHistory() public {
