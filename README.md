@@ -41,7 +41,7 @@ The SDK expects ethers v6 and an application-provided signer or provider:
       signerOrProvider,
     });
 
-Create a player identity and a game before writing game-scoped data. A game owner must explicitly grant operator permissions to the game server/writer. The player wallet can write their own save reference and game-specific profile; only authorized game operators can write competitive scores, achievements, mission state, playtime, and XP events.
+Create a player identity and a game before writing game-scoped data. A game owner must grant capability-specific permissions to the game server/writer, and each player must separately consent to those capabilities for that game/operator pair. The player can revoke consent. The player wallet can always write their own save reference and game-specific profile.
 
 ## Security and product boundaries
 
