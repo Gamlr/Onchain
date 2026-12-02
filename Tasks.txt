@@ -1,8 +1,45 @@
-for GPT Codex:
-- [x] web2-inspo -> web3-impl reproduzido em contrato Solidity (`contracts/GamlrOnchainRegistry.sol`) + JS SDK (`sdk/src/index.js`).
-- [x] cobertura de avatar, perfil, pontuações, conquistas, missões, XP, atividade, imagem de capa, dados.bin, metadados, nome.bin, sequências, tempo de jogo, contas vinculadas e seguindo.
-- [x] player account/ethereum address suportado via parâmetro `playerAddress` (origem esperada: https://github.com/plasmmer/accounts).
+# Implementation status
 
-repo:
-- add all of the Codex conversations
-- look at all of the commits past 20/02/2026 looking for authors' to fix
+## Delivered in this repository
+
+- [x] V1 Solidity registry and ethers wrapper (legacy prototype; not production-ready).
+- [x] V2 game registry with game-scoped owner/operator permissions.
+- [x] V2 player identity registry with wallet linking, unlinking, and owner rotation.
+- [x] V2 game-scoped profile references.
+- [x] V2 versioned save slots with typed storage references and bounded pagination.
+- [x] V2 game-operator-gated scores, achievements, missions, playtime, and XP events.
+- [x] V2 ethers v6 SDK and human-readable ABIs.
+- [x] Architecture and replay-package design documents.
+- [x] Foundry project configuration and initial smoke tests.
+
+## Not yet implemented or verified
+
+- [ ] Run Solidity compilation, Foundry tests, static analysis, and gas review in CI.
+- [ ] Security audit and threat-model review before deployment.
+- [ ] Deployment scripts, deterministic deployment/verification, and network configuration.
+- [ ] External account ownership attestations (Steam, Xbox, Discord, etc.).
+- [ ] Player-consent/delegation model for game operators beyond game-level authorization.
+- [ ] External storage upload, pinning, redundancy, retrieval, and availability monitoring.
+- [ ] Replay package builder, canonical serialization, signatures, verifier, and replay runner.
+- [ ] Indexer and paginated HTTP/API query service.
+- [ ] Cross-chain identity portability and recovery policy.
+- [ ] Privacy-preserving social graph, blocking, moderation, and messaging.
+- [ ] Tournament registry, asset provenance, marketplace/economy integrations.
+- [ ] SDK test suite, TypeScript declarations, Rust/Unity/C# SDKs, and examples.
+- [ ] Onchain-as-a-Service deployment and custom-contract sandbox.
+
+## Product and security decisions still required
+
+- [ ] Decide whether game IDs should be deterministic across chains or chain-specific.
+- [ ] Define canonical hash algorithms and digest encoding for every storage backend.
+- [ ] Define game schema migration and deprecation policies.
+- [ ] Define operator key rotation, emergency revocation, and multisig ownership recommendations.
+- [ ] Define whether operator permissions need granular capabilities (save, score, achievement, mission, playtime).
+- [ ] Define opt-in rules for publishing profile, achievement, score, and replay data.
+- [ ] Define retention, deletion, encryption-key destruction, and LGPD/GDPR workflows for off-chain data.
+- [ ] Define anti-cheat evidence, appeals, and server/client trust assumptions.
+- [ ] Define COPPA/ECA and age-appropriate safety requirements before social or economic features.
+
+## Historical tasks
+
+The original V1 checklist described field coverage, not end-to-end feature completion. It is intentionally superseded by this status file.
