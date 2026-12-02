@@ -15,15 +15,15 @@ V2 establishes boundaries that were missing from the V1 prototype:
 
 ### GamlrPlayerIdentityRegistryV2
 
-A player creates a bytes32 identity and becomes its owner. The owner can link or unlink wallets and rotate ownership. The identity ID is not a real-world identity and must not encode personal information.
+A player creates a bytes32 identity and becomes its owner. The owner proposes wallet links and ownership rotation, but the destination wallet must accept the association itself. The owner can unlink wallets. The identity ID is not a real-world identity and must not encode personal information.
 
-Wallet linking proves control of the linked wallet only when the linking transaction is sent by the identity owner. It does not prove ownership of a third-party platform account. External account linking requires a separate provider/attestor integration and is not implemented here.
+Wallet linking requires both identity-owner proposal and target-wallet acceptance, proving control of both wallets. It does not prove ownership of a third-party platform account. External account linking requires a separate provider/attestor integration and is not implemented here.
 
 ### GamlrGameRegistryV2
 
 A game registers a metadata URI, content digest, schema version, and game version. The registering wallet owns the game. The owner can update metadata, transfer ownership, and grant/revoke operator capabilities (save, score, achievement, mission, playtime, and experience) independently.
 
-An operator must pass two independent checks: the game owner grants a capability to the operator, and the player grants matching per-game/per-operator consent. The player can revoke consent. The game owner itself has all capabilities at the game-registry layer, but still needs player consent to mutate that player's game data. This is an authorization boundary, not an anti-cheat proof. Use multisig or a carefully managed operational wallet for production ownership; operator key rotation and granular capabilities remain follow-up work.
+An operator must pass two independent checks: the game owner grants a capability to the operator, and the player grants matching per-game/per-operator consent. Consent can only be granted for capabilities currently authorized by the game owner, and the player can revoke it. The game owner itself has all capabilities at the game-registry layer, but still needs player consent to mutate that player's game data. This is an authorization boundary, not an anti-cheat proof. Use multisig or a carefully managed operational wallet for production ownership; operator key rotation and granular capabilities remain follow-up work.
 
 ### GamlrGameDataRegistryV2
 
